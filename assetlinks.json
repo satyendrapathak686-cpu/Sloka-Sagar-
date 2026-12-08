@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.uditgurukulam.slokasagar",
+        "sha256_cert_fingerprints": ["B1:C5:FB:D5:FE:7C:AE:9B:A6:D2:EE:78:AF:42:B0:D4:03:38:0D:B2:E7:DE:5C:7B:F0:E3:33:C8:94:BB:47:0B"]
+      }
+    }]
