@@ -18,7 +18,8 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);
 .hide{display:none}
 </style></head><body><main>
 <header><h1>🕉️ श्लोक-सागर · एडमिन</h1><button class="btn" id="out" onclick="logout()">लॉग आउट</button></header>
-<div id="msg"></div>
+<div id="msg"></div><div class="src" id="ver">संस्करण 4</div>
+<script>window.onerror=function(m,u,l){var e=document.getElementById("msg");if(e){e.textContent="त्रुटि: "+m+" (पंक्ति "+l+")";e.className="bad"}};window.addEventListener("unhandledrejection",function(ev){var e=document.getElementById("msg");if(e&&ev.reason){e.textContent="त्रुटि: "+(ev.reason.message||ev.reason);e.className="bad"}});</script>
 
 <section id="login" class="card">
 <h3 style="margin-top:0">एडमिन लॉगिन</h3>
@@ -28,7 +29,7 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);
 </section>
 
 <section id="panel" class="hide">
-<div class="card" id="edcard">
+<div class="card hide" id="edcard">
 <h3 style="margin-top:0">एडिटर / एडमिन प्रबंधन</h3>
 <div class="row"><input id="ne" type="email" placeholder="नए एडिटर का ईमेल" style="flex:1;margin:0"><button class="btn p" onclick="addEd()">जोड़ें</button></div>
 <div class="src" style="margin:6px 0">जोड़ने के बाद साथी लॉगिन पेज पर "पासवर्ड बनाएँ / भूल गए" दबाकर अपने ईमेल पर आया लिंक खोले और अपना पासवर्ड बना ले।</div>
@@ -51,7 +52,6 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);
 </main>
 <script src="../config.js"></script>
 <script>
-const SB=window.SLOKA_CONFIG;
 const WORKS=["वाल्मीकि रामायण", "महाभारत", "भगवद्गीता", "बुद्धचरितम्", "सौन्दरनन्द", "रघुवंश", "कुमारसम्भव", "किरातार्जुनीयम्", "शिशुपालवधम्", "नैषधीयचरितम्", "भट्टिकाव्य", "जानकीहरणम्", "हरविजयम्", "विक्रमांकदेवचरितम्", "राजतरंगिणी", "जाम्बवतीविजयम्", "मेघदूत", "ऋतुसंहार", "गीतगोविन्दम्", "नीतिशतकम्", "शृंगारशतकम्", "वैराग्यशतकम्", "अमरुशतकम्", "चौरपञ्चाशिका", "पवनदूतम्", "गंगालहरी", "सुधालहरी", "भामिनीविलास", "चण्डीशतकम्", "आर्यासप्तशती", "कादम्बरी", "हर्षचरितम्", "दशकुमारचरितम्", "अवन्तिसुन्दरीकथा", "वासवदत्ता", "शिवराजविजयम्", "नलचम्पू", "यशस्तिलकचम्पू", "रामायणचम्पू", "भारतचम्पू", "अभिज्ञानशाकुन्तलम्", "विक्रमोर्वशीयम्", "मालविकाग्निमित्रम्", "स्वप्नवासवदत्तम्", "प्रतिमानाटकम्", "ऊरुभंगम्", "मृच्छकटिकम्", "उत्तररामचरितम्", "महावीरचरितम्", "मालतीमाधवम्"];
 const SEED=[
  {
@@ -297,15 +297,23 @@ const SEED=[
 ];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-let tok=sessionStorage.getItem('tok'),rows=[],eid=null;
+let tok=null;try{tok=sessionStorage.getItem('tok')}catch(e){}let rows=[],eid=null;
 const H=(x)=>Object.assign({apikey:SB.key,'Content-Type':'application/json',Authorization:'Bearer '+(tok||SB.key)},x||{});
 function msg(t,c){$('msg').textContent=t;$('msg').className=c||''}
 function show(){$('login').classList.toggle('hide',!!tok);$('panel').classList.toggle('hide',!tok);$('out').classList.toggle('hide',!tok)}
 function logout(){tok=null;sessionStorage.removeItem('tok');show();msg('')}
 async function login(){
-try{const r=await fetch(SB.url+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({email:$('em').value.trim(),password:$('pw').value})});
-const d=await r.json();if(!r.ok){msg(d.error_description||d.msg||'लॉगिन विफल','bad');return}
-tok=d.access_token;sessionStorage.setItem('tok',tok);show();msg('');load();loadEd()}catch(e){msg('नेटवर्क/कॉन्फ़िग त्रुटि: config.js जाँचें','bad')}}
+if(typeof SB==='undefined'){msg('config.js ठीक से नहीं चला (SB नहीं मिला)। config.js में तीसरी पंक्ति जाँचें।','bad');return}
+if(!SB.url||SB.url.indexOf('YOUR-')>=0||!SB.key||SB.key.indexOf('YOUR-')>=0){msg('config.js में URL/key अभी बदली नहीं हैं','bad');return}
+const em=$('em').value.trim(),pw=$('pw').value;
+if(!em||!pw){msg('ईमेल और पासवर्ड दोनों भरें','bad');return}
+msg('लॉगिन हो रहा है…');
+let r,d;
+try{r=await fetch(SB.url.replace(/\/+$/,'')+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({email:em,password:pw})});d=await r.json()}
+catch(e){msg('सर्वर तक नहीं पहुँचा: इंटरनेट या config.js का URL जाँचें ('+e.message+')','bad');return}
+if(!r.ok){msg('लॉगिन विफल ('+r.status+'): '+(d.error_description||d.msg||d.message||'अज्ञात कारण'),'bad');return}
+tok=d.access_token;try{sessionStorage.setItem('tok',tok)}catch(e){}
+show();msg('लॉगिन सफल ✓','ok');load();loadEd()}
 async function api(path,opt){const r=await fetch(SB.url+'/rest/v1/'+path,Object.assign({headers:H()},opt));
 if(r.status==401){logout();msg('सत्र समाप्त, दोबारा लॉगिन करें','bad');throw 0}
 if(!r.ok){const d=await r.json().catch(()=>({}));msg(d.message||'त्रुटि '+r.status,'bad');throw 0}
@@ -331,8 +339,13 @@ function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(ne
 async function forgot(){const e=$('em').value.trim();if(!e){msg('पहले ऊपर अपना ईमेल लिखें','bad');return}
 try{const r=await fetch(SB.url+'/auth/v1/recover',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({email:e})});
 msg(r.ok?'यदि यह ईमेल जुड़ा है तो पासवर्ड-लिंक भेज दिया गया है। ईमेल (स्पैम भी) देखें।':'ईमेल भेजा नहीं जा सका (कुछ देर बाद फिर प्रयास करें)',r.ok?'ok':'bad')}catch(e){msg('नेटवर्क त्रुटि','bad')}}
-async function loadEd(){try{const d=await(await api('admins?select=email&order=email')).json();
-$('edl').innerHTML=d.map(x=>'<div class="row" style="justify-content:space-between;border-top:1px dashed var(--line);padding:6px 0"><span>'+esc(x.email)+'</span><button class="btn d" onclick="delEd(\''+esc(x.email)+'\')">हटाएँ</button></div>').join('')}catch(e){$('edcard').classList.add('hide')}}
+async function loadEd(){
+try{const r=await fetch(SB.url+'/rest/v1/admins?select=email&order=email',{headers:H()});
+const d=r.ok?await r.json():[];
+if(!Array.isArray(d)||!d.length){$('edcard').classList.add('hide');return}
+$('edcard').classList.remove('hide');
+$('edl').innerHTML=d.map(x=>'<div class="row" style="justify-content:space-between;border-top:1px dashed var(--line);padding:6px 0"><span>'+esc(x.email)+'</span><button class="btn d" onclick="delEd(\''+esc(x.email)+'\')">हटाएँ</button></div>').join('')}
+catch(e){$('edcard').classList.add('hide')}}
 async function addEd(){const e=$('ne').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(e)){msg('सही ईमेल लिखें','bad');return}
 try{await api('admins',{method:'POST',headers:H({Prefer:'return=minimal'}),body:JSON.stringify({email:e})});}catch(x){return}
 try{await fetch(SB.url+'/auth/v1/signup',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({email:e,password:crypto.randomUUID()+'Aa1!'})})}catch(x){}
