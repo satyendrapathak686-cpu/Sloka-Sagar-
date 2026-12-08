@@ -1,0 +1,8 @@
+{
+ "name":"श्लोक-सागर","short_name":"श्लोक-सागर","description":"संस्कृत श्लोक सीखें और याद करें",
+ "start_url":"./","scope":"./","display":"standalone","orientation":"portrait","lang":"hi",
+ "background_color":"#f6ecd6","theme_color":"#6b1a10",
+ "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+          {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+          {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]
+}
