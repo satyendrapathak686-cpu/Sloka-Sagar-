@@ -48,12 +48,46 @@ h3{font-family:"Noto Serif Devanagari",serif;color:var(--acc);margin:10px 0}
 .tag{color:var(--ok);font-weight:700}
 .dim{opacity:.5}
 details summary{cursor:pointer;font-weight:600;color:var(--acc)}
+
+.hero{background:radial-gradient(circle at 88% 18%,rgba(255,220,150,.28),transparent 42%),radial-gradient(circle at 8% 90%,rgba(255,190,90,.18),transparent 40%),linear-gradient(135deg,var(--hero1),var(--hero2));padding:22px 20px 18px 70px}
+.burger{position:absolute;left:14px;top:14px;width:42px;height:42px;border-radius:12px;border:1px solid rgba(255,230,180,.6);background:rgba(0,0,0,.18);color:#fff3dc;font-size:1.3rem;z-index:2;cursor:pointer}
+.by{margin-top:6px;font-size:.8rem;color:#ffe2b0;letter-spacing:.3px}
+.shell{display:block}
+.side{position:fixed;z-index:30;top:0;left:0;bottom:0;width:270px;max-width:84vw;background:var(--card);border-right:2px solid var(--gold);padding:calc(18px + env(safe-area-inset-top,0px)) 14px 18px;transform:translateX(-105%);transition:transform .22s;overflow:auto;box-shadow:6px 0 24px rgba(0,0,0,.3)}
+.side.open{transform:none}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:none}.ov.show{display:block}
+.nh{font-family:"Noto Serif Devanagari",serif;color:var(--acc);font-weight:700;margin:4px 0 8px}
+.ni{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:11px 12px;margin-bottom:6px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--ink);font:inherit;cursor:pointer}
+.ni.on{background:var(--accbg);border-color:var(--gold);color:var(--acc);font-weight:700}
+.ni:hover{background:var(--accbg)}
+.nf{margin-top:18px;font-size:.85rem;color:var(--acc);border-top:1px dashed var(--gold);padding-top:10px;font-family:"Noto Serif Devanagari",serif;text-align:center}
+.foot{margin:22px 0 4px;text-align:center;font-size:.82rem;color:var(--mut);border-top:1px dashed var(--gold);padding-top:12px}
+.ul{padding-left:20px}.ul li{margin-bottom:6px}
+.org{font-family:"Noto Serif Devanagari",serif;font-size:1.6rem;color:var(--acc);text-align:center;margin:6px 0}
+.tm{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px dashed var(--gold)}
+.av{flex:none;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--hero1),var(--hero2));color:#fff3dc;display:grid;place-items:center;font-weight:700;font-family:"Noto Serif Devanagari",serif;border:2px solid var(--gold)}
+.vcard h3{margin-top:0}
+@media(min-width:900px){
+main{max-width:1120px}
+.shell{display:grid;grid-template-columns:250px 1fr;gap:22px;align-items:start}
+.side{position:sticky;top:14px;transform:none;width:auto;max-width:none;border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:none;z-index:1;transition:none}
+.burger{display:none}.ov{display:none!important}
+.hero{padding:32px 36px}.hero h1{font-size:2.3rem}
+.grid{grid-template-columns:repeat(3,1fr)}
+.verse{font-size:1.65rem}
+.item:hover{transform:translateY(-2px);border-color:var(--gold)}
+}
 </style>
 </head>
 <body>
 <main>
-<div class="hero"><div class="orn">॥ ✦ ॥</div><h1>श्लोक-सागर</h1><p>संस्कृत महाकाव्य, काव्य और नाटकों के श्लोक — सन्दर्भ सहित</p><p id="prog" style="margin-top:8px;font-weight:600"></p></div>
-<div id="view"></div>
+<div class="hero"><button class="burger" onclick="tg()" aria-label="मेन्यू">☰</button><div class="orn">॥ ✦ ॥</div><h1>श्लोक-सागर</h1><p>संस्कृत महाकाव्य, काव्य और नाटकों के श्लोक — सन्दर्भ सहित</p><p id="prog" style="margin-top:8px;font-weight:600"></p><div class="by">उदित गुरुकुलम् द्वारा निर्मित</div></div>
+<div class="ov" id="ov" onclick="tg(0)"></div>
+<div class="shell">
+<nav id="sidenav" class="side"></nav>
+<section><div id="view"></div>
+<footer class="foot">उदित गुरुकुलम् द्वारा निर्मित · स्वामी: सत्येन्द्र पाठक · सहायक: देवेश विद्यार्थी</footer></section>
+</div>
 </main>
 <script src="config.js"></script>
 <script>
@@ -136,10 +170,13 @@ const cmp=(a,b)=>{for(let i=0;i<4;i++){const d=(a[i]||0)-(b[i]||0);if(d)return d
 function meta(x){const m=x.s.match(/^(.*?)\s*(\d+(?:\.\d+)*)$/);let w=(m?m[1]:x.s).replace(/\s*\(.*\)$/,'').trim();if(w=='रामायण')w='वाल्मीकि रामायण';const o=m?m[2].split('.').map(Number):[];return{w,sec:o[0]||0,ord:o.slice(1)}}
 let RM=ld('sk-remote',null);
 const all=()=>(RM&&RM.length?RM:B).concat(C).map(x=>({...x,...meta(x)}));
+const NC=new Map();
+function nz(s){return String(s).normalize('NFC').toLowerCase().replace(/[\u200b-\u200d\ufeff\u093c]/g,'').replace(/ँ/g,'ं').replace(/:/g,'.').replace(/[।॥\-–—_,;!?'"“”‘’()\[\]]/g,' ').replace(/ङ्(?=[कखगघ])|ञ्(?=[चछजझ])|ण्(?=[टठडढ])|न्(?=[तथदध])|म्(?=[पफबभ])/g,'ं').replace(/\s+/g,' ').trim()}
+function hay(x){let h=NC.get(x.t);if(h===undefined){h=nz(x.s+' '+x.t+' '+x.m);NC.set(x.t,h)}return h}
 function vl(){return list.length?list.map((x,k)=>'<div class="card item" onclick="openV('+k+')"><div class="src">'+esc(x.s)+(K.has(x.t)?' · <span class="tag">✓ याद</span>':'')+'</div><div class="first">'+esc(x.t.split('\n')[0])+'</div></div>').join(''):'<p class="src" style="text-align:center">यहाँ अभी कोई श्लोक नहीं है। नीचे "श्लोक जोड़ें" से अपना श्लोक जोड़ें।</p>'}
 function body(){
 const A=all(),b=document.getElementById('bd'),c=document.getElementById('crumb');
-if(q){list=A.filter(x=>(x.s+x.t+x.m).includes(q));c.innerHTML='<p class="src">खोज-परिणाम: '+list.length+'</p>';b.innerHTML=vl();return}
+if(q){const qt=nz(q).split(' ').filter(Boolean);list=A.filter(x=>{const h=hay(x);return qt.every(t=>h.includes(t))});c.innerHTML='<p class="src">खोज-परिणाम: '+list.length+'</p>';b.innerHTML=vl();return}
 if(nw===null){c.innerHTML='';let h='';
 CAT.forEach((cn,ci)=>{h+='<div class="cat">'+cn+'</div><div class="grid">';WK.forEach((w,i)=>{if(W[w].c==ci){const n=A.filter(x=>x.w==w).length;h+='<div class="card item work" onclick="nw=WK['+i+'];ns=null;render()"><b>'+w+'</b><div class="src">'+W[w].a+'</div><span class="bdg'+(n?'':' z')+'">'+n+' श्लोक</span></div>'}});h+='</div>'});
 b.innerHTML=h;return}
@@ -152,13 +189,28 @@ b.innerHTML=h;return}
 list=A.filter(x=>x.w==nw&&(!sec||x.sec==ns)).sort((a,b)=>cmp([a.sec].concat(a.ord),[b.sec].concat(b.ord)));
 c.innerHTML='<button class="btn" onclick="'+(sec?'ns=null':'nw=null')+';render()">← '+(sec?nw:'सभी ग्रंथ')+'</button><h3>'+(sec?lab(nw,ns):nw+' · '+W[nw].a)+'</h3>';
 b.innerHTML=vl()}
+let pg='home';
+const ORG='उदित गुरुकुलम्';
+const TEAM=[['सत्येन्द्र पाठक','स्वामी एवं संस्थापक (Owner)'],['देवेश विद्यार्थी','सहायक'],['अन्य सहयोगी','टीम के अन्य सदस्य']];
+const MENU=[['home','🏠','होम'],['about','📖','ऐप के बारे में'],['team','👥','निर्माता एवं टीम'],['help','❓','उपयोग कैसे करें']];
+function tg(o){const n=document.getElementById('sidenav');const v=o===undefined?!n.classList.contains('open'):!!o;n.classList.toggle('open',v);document.getElementById('ov').classList.toggle('show',v)}
+function goPage(p){pg=p;cur=null;if(p=='home'){q='';nw=null;ns=null}tg(0);render();scrollTo(0,0)}
+function applyTheme(t){const r=document.documentElement;if(t=='light'||t=='dark')r.setAttribute('data-theme',t);else r.removeAttribute('data-theme')}
+function setTheme(t){try{localStorage.setItem('sk-theme',t)}catch(e){}applyTheme(t)}
+function buildNav(){document.getElementById('sidenav').innerHTML='<div class="nh">मेन्यू</div>'+MENU.map(m=>'<button class="ni'+(pg==m[0]?' on':'')+'" onclick="goPage(\''+m[0]+'\')"><span>'+m[1]+'</span>'+m[2]+'</button>').join('')+'<div class="nh" style="margin-top:14px">थीम</div><div class="row" style="margin:0"><button class="c" onclick="setTheme(\'light\')">☀️ दिन</button><button class="c" onclick="setTheme(\'auto\')">◐ स्वतः</button><button class="c" onclick="setTheme(\'dark\')">🌙 रात</button></div><div class="nf">'+ORG+'</div>'}
+function page(el){let h='';
+if(pg=='about')h='<div class="vcard"><h3>ऐप के बारे में</h3><p>श्लोक-सागर संस्कृत के महाकाव्यों, काव्यों और नाटकों के श्लोकों को सन्दर्भ सहित पढ़ने, सीखने और याद करने के लिए बनाया गया ऐप है।</p><ul class="ul"><li>ग्रंथ → अध्याय / सर्ग / काण्ड / पर्व → श्लोक के क्रम में सुगम संग्रह</li><li>हर श्लोक का सन्दर्भ और हिंदी अर्थ</li><li>"सीखें" और "अभ्यास" (खाली स्थान भरना) की सुविधा</li><li>देवनागरी में शब्द या सन्दर्भ (जैसे गीता 2.47) से खोज</li><li>इंटरनेट न होने पर भी चलता है; नए श्लोक जुड़ने पर अपने आप अद्यतन होता है</li></ul><p class="src">निर्माता: '+ORG+'</p></div>';
+else if(pg=='team')h='<div class="vcard"><h3>निर्माता एवं टीम</h3><div class="org">'+ORG+'</div><p class="src" style="text-align:center;margin:0 0 10px">इस ऐप का निर्माण '+ORG+' द्वारा किया गया है।</p>'+TEAM.map(t=>'<div class="tm"><div class="av">'+esc(t[0].charAt(0))+'</div><div><b>'+esc(t[0])+'</b><div class="src">'+esc(t[1])+'</div></div></div>').join('')+'</div>';
+else h='<div class="vcard"><h3>उपयोग कैसे करें</h3><ul class="ul"><li>मेन्यू में "होम" खोलकर कोई ग्रंथ चुनें।</li><li>अध्याय / सर्ग / काण्ड चुनें, फिर श्लोक पर टैप करें।</li><li>"अर्थ देखें" से हिंदी अर्थ पढ़ें और "याद हो गया" से श्लोक चिह्नित करें।</li><li>"अभ्यास" में खाली स्थान सही क्रम में भरें।</li><li>होम पर खोज बॉक्स में कोई शब्द या सन्दर्भ लिखकर श्लोक खोजें।</li></ul></div>';
+el.innerHTML=h}
 function render(){
 const A=all();
 document.getElementById('prog').textContent='याद किए: '+A.filter(x=>K.has(x.t)).length+' / '+A.length+' श्लोक · '+WK.length+' ग्रंथ';
 const el=document.getElementById('view');
+buildNav();
+if(pg!='home'){page(el);return}
 if(cur){detail(el);return}
-el.innerHTML='<input id="sq" placeholder="🔍 खोजें: श्लोक, अर्थ या सन्दर्भ (जैसे 2.47)" value="'+esc(q).replace(/"/g,'&quot;')+'" oninput="q=this.value;body()"><div id="crumb"></div><div id="bd"></div>'+
-'<details class="card" style="margin-top:14px"><summary>＋ श्लोक जोड़ें</summary><div style="margin-top:10px"><select id="fw">'+WK.map(w=>'<option'+(w==nw?' selected':'')+'>'+w+'</option>').join('')+'</select><input id="fs" type="number" placeholder="अध्याय / सर्ग / काण्ड / पर्व / अङ्क संख्या (वैकल्पिक)" value="'+(ns||'')+'"><input id="fv" type="number" placeholder="श्लोक संख्या (वैकल्पिक)"><textarea id="ft" rows="3" placeholder="श्लोक (देवनागरी)"></textarea><textarea id="fm" rows="2" placeholder="हिंदी अर्थ"></textarea><button class="btn p" onclick="add()">जोड़ें</button></div></details>';
+el.innerHTML='<input id="sq" placeholder="🔍 खोजें: श्लोक, शब्द, अर्थ या सन्दर्भ (जैसे गीता 2.47)" value="'+esc(q).replace(/"/g,'&quot;')+'" oninput="q=this.value;body()"><div id="crumb"></div><div id="bd"></div>';
 body()}
 function openV(k){li=k;cur=list[k];showM=false;pr=null;mode='learn';render();scrollTo(0,0)}
 function go(d){if(!list.length)return;li=(li+d+list.length)%list.length;cur=list[li];showM=false;pr=null;render()}
@@ -196,7 +248,8 @@ if(typeof SB_URL==='undefined'||SB_URL.indexOf('YOUR-')>=0)return;
 try{let all=[],o=0;
 for(;;){const r=await fetch(SB_URL+'/rest/v1/verses?select=s,t,m&order=id&limit=1000&offset='+o,{headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY}});
 if(!r.ok)return;const d=await r.json();if(!Array.isArray(d))return;all=all.concat(d);if(d.length<1000)break;o+=1000}
-if(all.length&&JSON.stringify(all)!==JSON.stringify(RM)){RM=all;sv('sk-remote',all);render()}}catch(e){}}
+if(all.length&&JSON.stringify(all)!==JSON.stringify(RM)){RM=all;sv('sk-remote',all);if(cur)return;const e=document.getElementById('sq');if(e&&(document.activeElement===e||q))body();else render()}}catch(e){}}
+try{applyTheme(localStorage.getItem('sk-theme')||'auto')}catch(e){}
 render();sync();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
