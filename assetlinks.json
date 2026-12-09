@@ -2,7 +2,7 @@
       "relation": ["delegate_permission/common.handle_all_urls"],
       "target": {
         "namespace": "android_app",
-        "package_name": "com.uditgurukulam.slokasagar",
-        "sha256_cert_fingerprints": ["B1:C5:FB:D5:FE:7C:AE:9B:A6:D2:EE:78:AF:42:B0:D4:03:38:0D:B2:E7:DE:5C:7B:F0:E3:33:C8:94:BB:47:0B"]
+        "package_name": "app.netlify.main__sloka_sagar.twa",
+        "sha256_cert_fingerprints": ["E6:9A:91:94:9A:88:94:4F:B6:2B:84:A1:6C:79:38:75:A3:3A:62:4B:21:FA:8D:A5:AF:C1:2B:D7:A4:EE:57:22"]
       }
     }]
