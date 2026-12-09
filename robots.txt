@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sloka-sagar.netlify.app/sitemap.xml
