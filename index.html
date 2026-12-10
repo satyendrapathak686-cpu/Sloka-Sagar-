@@ -199,9 +199,9 @@ const cmp=(a,b)=>{for(let i=0;i<4;i++){const d=(a[i]||0)-(b[i]||0);if(d)return d
 const ks=x=>[x.sec].concat(x.ord);
 function meta(x){const m=x.s.match(/^(.*?)\s*(\d+(?:\.\d+)*)$/);let w=(m?m[1]:x.s).replace(/\s*\(.*\)$/,'').trim();if(w=='रामायण')w='वाल्मीकि रामायण';const o=m?m[2].split('.').map(Number):[];const d=W[w];if(o.length==1&&!(d&&d.n0>0))return{w,sec:0,ord:o};return{w,sec:o[0]||0,ord:o.slice(1)}}
 let RM=ld('sk-remote',null);
-function rebuild(A){const mx={};A.forEach(x=>{mx[x.w]=Math.max(mx[x.w]||0,x.sec)});
+function rebuild(A){const mx={},m2={};A.forEach(x=>{mx[x.w]=Math.max(mx[x.w]||0,x.sec);if(x.ord.length>=2)m2[x.w]=1});
 Object.keys(mx).forEach(w=>{if(!W[w])W[w]={c:CAT.length-1,a:'अन्य ग्रंथ',u:'',n:0,n0:0,nm:null,u2:null}});
-Object.keys(W).forEach(w=>{const m=mx[w]||0;if(m>W[w].n)W[w].n=m;if(W[w].n>0&&!W[w].u)W[w].u='खण्ड'});
+Object.keys(W).forEach(w=>{if(m2[w]&&!W[w].u2)W[w].u2='उप-भाग';const m=mx[w]||0;if(m>W[w].n)W[w].n=m;if(W[w].n>0&&!W[w].u)W[w].u='खण्ड'});
 WK.length=0;Object.keys(W).forEach(k=>WK.push(k))}
 let ST=ld('sk-struct',null);
 function applyStruct(o){if(!o)return;Object.keys(o).forEach(k=>{if(k[0]=='_')return;const v=o[k]||{};let d=W[k];if(!d)d=W[k]={c:CAT.length-1,a:'',u:'',n:0,n0:0,nm:null,u2:null};
