@@ -20,7 +20,7 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);
 .hide{display:none}
 </style></head><body><main>
 <header><h1>🕉️ श्लोक-सागर · एडमिन</h1><button class="btn" id="out" onclick="logout()">लॉग आउट</button></header>
-<div id="msg"></div><div class="src" id="ver">संस्करण 4</div>
+<div id="msg"></div><div class="src" id="ver">संस्करण 5</div>
 <script>window.onerror=function(m,u,l){var e=document.getElementById("msg");if(e){e.textContent="त्रुटि: "+m+" (पंक्ति "+l+")";e.className="bad"}};window.addEventListener("unhandledrejection",function(ev){var e=document.getElementById("msg");if(e&&ev.reason){e.textContent="त्रुटि: "+(ev.reason.message||ev.reason);e.className="bad"}});</script>
 
 <section id="login" class="card">
@@ -38,7 +38,7 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);
 <div id="edl"></div></div>
 <div class="card">
 <h3 style="margin-top:0" id="ft">नया श्लोक जोड़ें</h3>
-<div class="g2"><input id="fw" list="wl" placeholder="ग्रंथ (जैसे भगवद्गीता)"><input id="fs" type="number" placeholder="अध्याय/सर्ग/पर्व"><input id="fv" type="number" placeholder="श्लोक संख्या"></div>
+<div class="g2"><input id="fw" list="wl" placeholder="ग्रंथ (जैसे भगवद्गीता)"><input id="fs" type="text" inputmode="decimal" placeholder="अध्याय/सर्ग (रामायण: 1.2)"><input id="fv" type="number" placeholder="श्लोक संख्या"></div>
 <datalist id="wl"></datalist>
 <textarea id="t" rows="4" placeholder="श्लोक (देवनागरी, पंक्ति बदलने के लिए Enter)"></textarea>
 <textarea id="m" rows="3" placeholder="हिंदी अर्थ"></textarea>
@@ -325,11 +325,12 @@ function draw(){const q=$('q').value.trim();const L=rows.filter(x=>!q||(x.s+x.t+
 $('cnt').textContent=L.length+' / '+rows.length+' श्लोक';
 $('list').innerHTML=L.map(x=>'<div class="card"><div class="src">'+esc(x.s)+'</div><div class="first">'+esc(x.t.split('\n')[0])+'</div><div class="row" style="margin-top:8px"><button class="btn" onclick="ed('+x.id+')">संपादित करें</button><button class="btn d" onclick="del('+x.id+')">हटाएँ</button></div></div>').join('')}
 function clr(){eid=null;['fw','fs','fv','t','m'].forEach(i=>$(i).value='');$('ft').textContent='नया श्लोक जोड़ें'}
-function ed(id){const x=rows.find(r=>r.id==id);eid=id;const m=x.s.match(/^(.*?)\s*(\d+)(?:\.(\d+))?(?:\.\d+)*$/);
-$('fw').value=m?m[1]:x.s;$('fs').value=m?m[2]:'';$('fv').value=m&&m[3]?m[3]:'';$('t').value=x.t;$('m').value=x.m;$('ft').textContent='श्लोक संपादित करें';scrollTo(0,0)}
+function ed(id){const x=rows.find(r=>r.id==id);eid=id;const m=x.s.match(/^(.*?)\s*(\d+(?:\.\d+)*)$/);
+let w=x.s,sc='',v='';if(m){w=m[1];const n=m[2].split('.');if(n.length==1){sc=n[0]}else{v=n.pop();sc=n.join('.')}}
+$('fw').value=w;$('fs').value=sc;$('fv').value=v;$('t').value=x.t;$('m').value=x.m;$('ft').textContent='श्लोक संपादित करें';scrollTo(0,0)}
 async function save(){const w=$('fw').value.trim(),sc=$('fs').value,v=$('fv').value,t=$('t').value.trim();
 if(!w||!t){msg('ग्रंथ और श्लोक आवश्यक हैं','bad');return}
-const body=JSON.stringify({s:w+(sc?' '+sc+(v?'.'+v:''):''),t,m:$('m').value.trim(),updated_at:new Date().toISOString()});
+const body=JSON.stringify({s:w+(sc?' '+sc.replace(/\s+/g,'')+(v?'.'+v:''):(v?' '+v:'')),t,m:$('m').value.trim(),updated_at:new Date().toISOString()});
 try{if(eid)await api('verses?id=eq.'+eid,{method:'PATCH',headers:H({Prefer:'return=minimal'}),body});
 else await api('verses',{method:'POST',headers:H({Prefer:'return=minimal'}),body});
 msg('सहेजा गया ✓','ok');clr();load()}catch(e){}}
