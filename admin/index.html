@@ -17,10 +17,10 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.g2{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
 .src{font-size:.8rem;color:var(--mut)}.first{font-weight:600}
 #msg{min-height:1.4em;font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}
-.hide{display:none}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.lb{display:flex;flex-direction:column;justify-content:flex-end;font-size:.82rem;font-weight:600;line-height:1.25}.lb small{font-weight:400;color:var(--mut);font-size:.72rem}.lb input{margin-top:4px}.pvw{margin:2px 0 6px;font-size:.95rem}
+.hide{display:none}.bp{display:none;max-height:300px;overflow:auto;font-size:.85rem;border:1px dashed var(--line);border-radius:10px;padding:8px;margin-top:8px}.bp.on{display:block}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.lb{display:flex;flex-direction:column;justify-content:flex-end;font-size:.82rem;font-weight:600;line-height:1.25}.lb small{font-weight:400;color:var(--mut);font-size:.72rem}.lb input{margin-top:4px}.pvw{margin:2px 0 6px;font-size:.95rem}
 </style></head><body><main>
 <header><h1>🕉️ श्लोक-सागर · एडमिन</h1><button class="btn" id="out" onclick="logout()">लॉग आउट</button></header>
-<div id="msg"></div><div class="src" id="ver">संस्करण 7</div>
+<div id="msg"></div><div class="src" id="ver">संस्करण 8</div>
 <script>window.onerror=function(m,u,l){var e=document.getElementById("msg");if(e){e.textContent="त्रुटि: "+m+" (पंक्ति "+l+")";e.className="bad"}};window.addEventListener("unhandledrejection",function(ev){var e=document.getElementById("msg");if(e&&ev.reason){e.textContent="त्रुटि: "+(ev.reason.message||ev.reason);e.className="bad"}});</script>
 
 <section id="login" class="card">
@@ -52,6 +52,17 @@ input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);
 <div class="row"><button class="btn p" onclick="save()">सहेजें</button><button class="btn" onclick="clr()">रद्द / नया</button></div>
 </div>
 
+<div class="card" id="bulk">
+<h3 style="margin-top:0">एक साथ कई श्लोक जोड़ें (बल्क आयात)</h3>
+<p class="src" style="margin:0 0 8px">पूरा अध्याय/सर्ग एक बार में चिपकाइए, या CSV फ़ाइल चुनिए। पहले "पूर्वावलोकन" देखिए, फिर "आयात करें"।</p>
+<input id="bw" list="wl" placeholder="ग्रंथ (जब सिर्फ़ श्लोक संख्या लिखनी हो)">
+<div class="g3"><label class="lb">भाग 1<br><small>अध्याय/सर्ग/काण्ड</small><input id="ba" type="number" inputmode="numeric" placeholder="जैसे 2"></label>
+<label class="lb">भाग 2 (यदि हो)<br><small>सर्ग/अध्याय</small><input id="bb" type="number" inputmode="numeric" placeholder="खाली"></label><span></span></div>
+<textarea id="bt" rows="9" placeholder="हर श्लोक एक खण्ड में, खण्डों के बीच एक खाली पंक्ति:&#10;&#10;47&#10;कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।&#10;मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि॥&#10;अर्थ: तुम्हारा अधिकार केवल कर्म में है…&#10;&#10;48&#10;योगस्थः कुरु कर्माणि…&#10;अर्थ: …"></textarea>
+<div class="src" style="margin:0 0 8px">पहली पंक्ति: सिर्फ़ श्लोक संख्या (ऊपर ग्रंथ और भाग भरे हों) या पूरा सन्दर्भ जैसे <i>भगवद्गीता 2.48</i>। "अर्थ:" से शुरू होने वाली पंक्तियाँ अर्थ मानी जाती हैं।</div>
+<div class="row" style="margin-top:0"><label class="btn">📄 CSV / TXT / JSON चुनें<input id="bf" type="file" accept=".csv,.txt,.json,text/csv,text/plain,application/json" style="display:none" onchange="bfile(this)"></label><button class="btn" onclick="btpl()">⬇ टेम्पलेट (CSV)</button></div>
+<div class="row"><button class="btn" onclick="bprev()">पूर्वावलोकन</button><button class="btn p" id="bgo" onclick="bimp()" disabled>आयात करें</button></div>
+<div id="bp" class="bp"></div></div>
 <div class="card row"><input id="q" placeholder="खोजें…" oninput="draw()" style="flex:1;margin:0">
 <span class="src" id="cnt"></span>
 <button class="btn" onclick="seed()">अंतर्निहित श्लोक आयात करें</button>
@@ -365,6 +376,48 @@ try{await fetch(SB.url+'/auth/v1/signup',{method:'POST',headers:{apikey:SB.key,'
 try{await fetch(SB.url+'/auth/v1/recover',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({email:e})})}catch(x){}
 $('ne').value='';msg('एडिटर जोड़ा गया ✓ उसे पासवर्ड-लिंक ईमेल पर भेजा गया','ok');loadEd()}
 async function delEd(e){if(!confirm(e+' को एडिटर-सूची से हटाएँ?'))return;try{await api('admins?email=eq.'+encodeURIComponent(e),{method:'DELETE'});msg('हटाया गया','ok');loadEd()}catch(x){}}
+
+let BP=[],BTXT=null;
+function bparse(txt){const w0=$('bw').value.trim(),a=$('ba').value.trim(),b=$('bb').value.trim(),out=[],err=[];
+txt.replace(/\r/g,'').split(/\n\s*\n+/).map(x=>x.trim()).filter(Boolean).forEach((blk,i)=>{
+const lines=blk.split('\n').map(x=>x.trim());const head=lines.shift();let ref;
+if(/^\d+(\.\d+)*$/.test(head)){if(!w0){err.push('खण्ड '+(i+1)+': ऊपर ग्रंथ का नाम भरिए');return}ref=w0+' '+[a,b].filter(Boolean).concat(head.split('.')).join('.')}
+else ref=head.replace(/\s+/g,' ');
+const re=/^(अर्थः?|Meaning)(\s*[:：\-–]\s*|\s+)/;const mi=lines.findIndex(l=>re.test(l));
+const t=fixT((mi<0?lines:lines.slice(0,mi)).join('\n'));const m=mi<0?'':lines.slice(mi).join(' ').replace(re,'').trim();
+if(!t){err.push('खण्ड '+(i+1)+' ('+ref+'): श्लोक नहीं मिला');return}
+out.push({s:ref,t,m})});return{out,err}}
+function bcsv(txt){txt=txt.replace(/^\ufeff/,'');const sep=(txt.split('\n')[0]||'').indexOf('\t')>=0?'\t':',';const rows=[];let row=[],cur='',q=false;
+for(let i=0;i<txt.length;i++){const c=txt[i];
+if(q){if(c=='"'){if(txt[i+1]=='"'){cur+='"';i++}else q=false}else cur+=c}
+else if(c=='"')q=true;else if(c==sep){row.push(cur);cur=''}
+else if(c=='\n'||c=='\r'){if(c=='\r'&&txt[i+1]=='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}else cur+=c}
+if(cur||row.length){row.push(cur);rows.push(row)}
+const H=(rows.shift()||[]).map(x=>x.trim());const ix=n=>H.indexOf(n);const c={w:ix('ग्रंथ'),a:ix('भाग 1'),b:ix('भाग 2'),v:ix('श्लोक संख्या'),t:ix('श्लोक'),m:ix('अर्थ')};
+const out=[],err=[];if(c.w<0||c.t<0){return{out,err:['CSV की पहली पंक्ति में "ग्रंथ" और "श्लोक" नाम के कॉलम होने चाहिए (टेम्पलेट देखिए)']}}
+rows.forEach((r,i)=>{if(r.every(x=>!x.trim()))return;const g=k=>k<0?'':(r[k]||'').trim();const w=g(c.w),t=fixT(g(c.t));
+if(!w||!t){err.push('पंक्ति '+(i+2)+': ग्रंथ या श्लोक खाली है');return}
+out.push({s:w+(()=>{const n=[g(c.a),g(c.b),g(c.v)].filter(Boolean);return n.length?' '+n.join('.'):''})(),t,m:g(c.m)})});return{out,err}}
+function bfile(el){const f=el.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const txt=String(rd.result);
+if(/\.json$/i.test(f.name)){try{const j=JSON.parse(txt);BTXT={out:j.filter(x=>x.s&&x.t).map(x=>({s:x.s,t:fixT(x.t),m:x.m||''})),err:[]}}catch(e){BTXT={out:[],err:['JSON पढ़ा नहीं जा सका']}}}
+else if(/\.csv$/i.test(f.name))BTXT=bcsv(txt);
+else{$('bt').value=txt;BTXT=null}
+bprev()};rd.readAsText(f,'utf-8');el.value=''}
+function bprev(){const r=BTXT||bparse($('bt').value);const seen=new Set(),L=[];let dup=0;r.out.forEach(x=>{if(seen.has(x.t)){dup++;return}seen.add(x.t);L.push(x)});BP=L;
+const p=$('bp');p.classList.add('on');
+p.innerHTML='<b>'+L.length+' श्लोक तैयार</b>'+(dup?' · '+dup+' दोहराव छोड़े गए':'')+(r.err.length?' · <span class="bad">'+r.err.length+' त्रुटि</span>':'')+
+(r.err.length?'<div class="bad" style="margin:6px 0">'+r.err.slice(0,8).map(esc).join('<br>')+(r.err.length>8?'<br>…':'')+'</div>':'')+
+L.slice(0,6).map(x=>'<div style="border-top:1px dashed var(--line);padding:5px 0"><span class="src">'+esc(x.s)+'</span><br>'+esc(x.t.split('\n')[0])+(x.m?'<br><span class="src">'+esc(x.m.slice(0,60))+'…</span>':'<br><span class="src">(अर्थ नहीं)</span>')+'</div>').join('')+(L.length>6?'<div class="src">… और '+(L.length-6)+' श्लोक</div>':'');
+$('bgo').disabled=!L.length}
+async function bimp(){if(!BP.length)return;if(!confirm(BP.length+' श्लोक जोड़ें?'))return;$('bgo').disabled=true;let added=0;
+try{for(let i=0;i<BP.length;i+=100){const ch=BP.slice(i,i+100);const r=await api('verses?on_conflict=t&select=id',{method:'POST',headers:H({Prefer:'resolution=ignore-duplicates,return=representation'}),body:JSON.stringify(ch)});const d=await r.json();added+=Array.isArray(d)?d.length:0;msg('जोड़ा जा रहा है… '+Math.min(i+100,BP.length)+'/'+BP.length)}
+msg(added+' नए श्लोक जुड़े, '+(BP.length-added)+' पहले से मौजूद थे ✓','ok');$('bt').value='';BTXT=null;BP=[];$('bp').classList.remove('on');load()}catch(e){$('bgo').disabled=false}}
+function btpl(){const rows=[['ग्रंथ','भाग 1','भाग 2','श्लोक संख्या','श्लोक','अर्थ'],
+['भगवद्गीता','2','','47','कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि॥','तुम्हारा अधिकार केवल कर्म में है, फलों में कभी नहीं।'],
+['वाल्मीकि रामायण','1','1','1','तपःस्वाध्यायनिरतं तपस्वी वाग्विदां वरम्।\nनारदं परिपप्रच्छ वाल्मीकिर्मुनिपुङ्गवम्॥','तप और स्वाध्याय में लीन मुनिवर नारद से वाल्मीकि ने पूछा।'],
+['नीतिशतकम्','','','20','(नमूना पंक्ति) यहाँ श्लोक लिखें','यहाँ हिंदी अर्थ लिखें']];
+const csv='\ufeff'+rows.map(r=>r.map(x=>'"'+x.replace(/"/g,'""')+'"').join(',')).join('\r\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='shloka-bulk-template.csv';a.click()}
 $('wl').innerHTML=WORKS.map(w=>'<option value="'+esc(w)+'">').join('');
 show();if(tok){load();loadEd()}
 </script></body></html>
